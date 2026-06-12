@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pressure Washing Academy — Parent Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ink:#0d1117;--ink2:#1c2333;--ink3:#2d3748;
+  --gold:#d4a843;--gold2:#f0c96a;--gold3:#fff8e7;
+  --sage:#2d6a4f;--sage2:#40916c;--sage3:#d8f3dc;
+  --rust:#9b2226;--rust2:#ae2012;--rust3:#fdecea;
+  --amber:#7c4f00;--amber2:#e09f3e;--amber3:#fff3cd;
+  --slate:#64748b;--slate2:#94a3b8;--slate3:#f1f5f9;--slate4:#e2e8f0;
+  --white:#ffffff;
+  --r8:8px;--r12:12px;--r16:16px;--r24:24px;
+  --sh1:0 1px 3px rgba(0,0,0,0.07),0 1px 2px rgba(0,0,0,0.04);
+  --sh2:0 4px 16px rgba(0,0,0,0.08),0 1px 4px rgba(0,0,0,0.04);
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Sora',sans-serif;background:#f0f2f8;color:var(--ink);min-height:100vh;font-size:14px;-webkit-font-smoothing:antialiased;}
+
+/* HEADER */
+.app-header{background:var(--ink);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,0.06);}
+.header-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:54px;}
+.header-wordmark{display:flex;align-items:center;gap:10px;}
+.header-icon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.header-title{font-size:13px;font-weight:700;color:rgba(255,255,255,0.92);}
+.header-sub{font-size:10px;color:rgba(255,255,255,0.4);font-weight:500;margin-top:1px;}
+.parent-chip{background:rgba(212,168,67,0.15);border:1px solid rgba(212,168,67,0.3);color:var(--gold2);font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px;font-family:'DM Mono',monospace;letter-spacing:0.4px;}
+
+/* NAV */
+.nav-row{background:var(--ink2);border-bottom:3px solid var(--gold);display:flex;overflow-x:auto;scrollbar-width:none;}
+.nav-row::-webkit-scrollbar{display:none;}
+.nav-btn{flex-shrink:0;color:rgba(255,255,255,0.45);font-size:11px;font-weight:700;padding:12px 16px;cursor:pointer;border:none;background:none;letter-spacing:0.3px;font-family:'Sora',sans-serif;border-bottom:3px solid transparent;margin-bottom:-3px;white-space:nowrap;transition:color 0.15s;}
+.nav-btn:hover{color:rgba(255,255,255,0.75);}
+.nav-btn.active{color:var(--gold2);border-bottom-color:var(--gold);}
+
+/* SYNC */
+.sync-bar{text-align:right;font-size:10px;color:var(--slate2);padding:5px 20px;font-family:'DM Mono',monospace;background:var(--white);border-bottom:1px solid var(--slate4);}
+
+/* LAYOUT */
+#app-body{max-width:960px;margin:0 auto;padding:0 0 80px;}
+.section{display:none;padding:20px 16px;animation:fadeIn 0.18s ease;}
+.section.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--slate4);border-radius:var(--r16);padding:18px 20px;margin-bottom:14px;box-shadow:var(--sh1);}
+.card-title{font-size:15px;font-weight:700;font-family:'Lora',serif;color:var(--ink);margin-bottom:5px;}
+.card-sub{font-size:12px;color:var(--slate);margin-bottom:12px;line-height:1.6;}
+.card-accent{border-top:4px solid var(--gold);}
+
+/* HERO SCORE CARD */
+.hero-card{background:linear-gradient(135deg,var(--ink) 0%,var(--ink2) 100%);border-radius:var(--r24);padding:24px 22px;margin-bottom:16px;box-shadow:0 8px 32px rgba(13,17,23,0.2);position:relative;overflow:hidden;}
+.hero-card::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(212,168,67,0.06);}
+.hero-card::after{content:'';position:absolute;bottom:-30px;left:50%;width:120px;height:120px;border-radius:50%;background:rgba(212,168,67,0.04);}
+.hero-title{color:rgba(255,255,255,0.5);font-size:10px;font-weight:700;letter-spacing:0.6px;margin-bottom:6px;font-family:'DM Mono',monospace;}
+.hero-sub{color:rgba(255,255,255,0.6);font-size:12px;margin-top:8px;line-height:1.5;}
+
+/* SCORE RINGS */
+.rings-row{display:flex;justify-content:space-around;align-items:center;padding:8px 0 10px;position:relative;z-index:1;}
+.ring-wrap{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.ring-name{font-size:11px;font-weight:600;color:rgba(255,255,255,0.7);text-align:center;}
+.ring-num-text{font-family:'DM Mono',monospace;font-weight:500;}
+
+/* INVEST BOX */
+.invest-box{border-radius:var(--r12);padding:16px 20px;text-align:center;margin:12px 0;border:1.5px solid var(--slate4);background:var(--slate3);transition:all 0.3s;}
+.invest-box.ready{background:var(--sage3);border-color:#b7e4c7;}
+.invest-box.caution-state{background:var(--amber3);border-color:#fde68a;}
+.invest-box.not-ready{background:var(--rust3);border-color:#fca5a5;}
+.invest-tier{font-family:'Lora',serif;font-size:17px;font-weight:700;margin-bottom:5px;}
+.invest-range{font-size:12px;color:var(--slate);line-height:1.5;}
+
+/* PROGRESS BARS */
+.prog-row{margin-bottom:10px;}
+.prog-label{font-size:12px;font-weight:600;color:var(--ink3);margin-bottom:4px;display:flex;justify-content:space-between;}
+.prog-bar{height:8px;background:var(--slate4);border-radius:10px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--ink2),var(--gold));transition:width 0.5s;}
+.prog-fill.g{background:linear-gradient(90deg,var(--sage),var(--sage2));}
+
+/* FLAGS */
+.flag-item{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--slate4);font-size:12px;line-height:1.5;}
+.flag-item:last-child{border:none;}
+.flag-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.flag-dot.r{background:var(--rust2);}
+.flag-dot.g{background:var(--sage2);}
+
+/* GATE ROWS */
+.gate-row{padding:12px 0;border-bottom:1px solid var(--slate4);}
+.gate-row:last-child{border:none;}
+.check-row{display:flex;align-items:flex-start;gap:9px;margin:4px 0;}
+.check-row input[type=checkbox]{width:18px;height:18px;cursor:pointer;flex-shrink:0;margin-top:2px;accent-color:var(--gold);}
+.gate-title{font-weight:700;font-size:13px;color:var(--ink);font-family:'Lora',serif;}
+.gate-desc{font-size:12px;color:var(--slate);margin-top:3px;line-height:1.55;}
+
+/* MODULE ROWS */
+.mod-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--slate4);font-size:12.5px;}
+.mod-row:last-child{border:none;}
+.mod-chip{display:inline-block;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700;}
+.chip-done{background:var(--sage3);color:var(--sage);}
+.chip-read{background:var(--amber3);color:var(--amber);}
+.chip-none{background:var(--slate3);color:var(--slate);}
+
+/* ANSWER VIEW */
+.answer-view{background:var(--slate3);border:1px solid var(--slate4);border-radius:var(--r8);padding:10px 12px;font-size:12px;color:var(--ink3);line-height:1.65;margin:6px 0;min-height:36px;white-space:pre-wrap;font-family:'Lora',serif;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:var(--r8);font-weight:700;font-size:12.5px;cursor:pointer;border:none;transition:all 0.15s;font-family:'Sora',sans-serif;letter-spacing:0.2px;}
+.btn:hover{opacity:0.88;transform:translateY(-1px);}
+.btn-ink{background:var(--ink);color:var(--gold2);}
+.btn-gold{background:var(--gold);color:var(--ink);}
+.btn-sage{background:var(--sage);color:var(--white);}
+.btn-rust{background:var(--rust2);color:var(--white);}
+.btn-ghost{background:var(--slate3);color:var(--slate);}
+.btn-sm{padding:5px 12px;font-size:11.5px;border-radius:6px;}
+
+/* INPUTS */
+input[type=text],input[type=url],input[type=date],select,textarea{width:100%;padding:9px 12px;border:1.5px solid var(--slate4);border-radius:var(--r8);font-size:13px;color:var(--ink);background:var(--white);margin-top:4px;font-family:'Sora',sans-serif;transition:border-color 0.15s;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);}
+label{font-size:10.5px;font-weight:700;color:var(--slate);display:block;margin-top:10px;letter-spacing:0.3px;text-transform:uppercase;}
+
+/* ALERTS */
+.alert{border-radius:var(--r8);padding:11px 14px;margin:8px 0;font-size:12.5px;line-height:1.6;}
+.alert-warn{background:var(--rust3);border-left:3px solid var(--rust2);}
+.alert-warn strong{color:var(--rust2);}
+.alert-info{background:#eff6ff;border-left:3px solid #3b82f6;}
+.alert-caution{background:var(--amber3);border-left:3px solid var(--amber2);}
+.alert-success{background:var(--sage3);border-left:3px solid var(--sage2);}
+.alert-gold{background:var(--gold3);border-left:3px solid var(--gold);}
+
+/* INTERVIEW */
+.interview-q{padding:10px 0;border-bottom:1px solid var(--slate4);font-size:13px;line-height:1.65;font-family:'Lora',serif;}
+.interview-q::before{counter-increment:qnum;content:counter(qnum)'. ';font-weight:700;color:var(--ink);font-family:'Sora',sans-serif;}
+ol.interview-list{counter-reset:qnum;list-style:none;padding:0;}
+
+/* STUDENT PANELS */
+.student-section{border:2px solid var(--slate4);border-radius:var(--r12);padding:14px;background:var(--white);margin-bottom:14px;}
+.student-section h3{font-size:14px;font-family:'Lora',serif;color:var(--ink);margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--gold3);}
+
+/* GATES SUMMARY */
+.gate-summary-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--slate4);font-size:12px;}
+.gate-summary-row:last-child{border:none;}
+
+/* GRIDS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr;}.rings-row{justify-content:space-between;}}
+
+/* DISCLAIMER */
+.disclaimer{background:var(--slate3);border:1px solid var(--slate4);border-radius:var(--r8);padding:12px;font-size:10.5px;color:var(--slate2);line-height:1.65;margin:14px 0;}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-inner">
+    <div class="header-wordmark">
+      <div class="header-icon">🔐</div>
+      <div>
+        <div class="header-title">Pressure Washing Academy</div>
+        <div class="header-sub">Parent &amp; Investor Dashboard</div>
+      </div>
+    </div>
+    <div class="parent-chip">PARENT VIEW</div>
+  </div>
+</div>
+
+<div class="nav-row">
+  <button class="nav-btn active" onclick="nav('overview')">Overview</button>
+  <button class="nav-btn" onclick="nav('s1progress')">Student 1 Detail</button>
+  <button class="nav-btn" onclick="nav('s2progress')">Student 2 Detail</button>
+  <button class="nav-btn" onclick="nav('gates')">Approval Gates</button>
+  <button class="nav-btn" onclick="nav('answers')">Review Answers</button>
+  <button class="nav-btn" onclick="nav('interview')">Live Interview</button>
+  <button class="nav-btn" onclick="nav('decision')">Investment Decision</button>
+</div>
+<div class="sync-bar" id="sync-status">⏳ Loading student data...</div>
+
+<div id="app-body">
+
+  <!-- OVERVIEW -->
+  <div id="sec-overview" class="section active">
+
+    <div class="hero-card">
+      <div class="hero-title">TEAM READINESS — LIVE DATA</div>
+      <div class="rings-row">
+        <div class="ring-wrap">
+          <svg width="80" height="80" viewBox="0 0 80 80" style="overflow:visible;">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="6"/>
+            <circle cx="40" cy="40" r="32" fill="none" stroke="#d4a843" stroke-width="6"
+              stroke-dasharray="201" stroke-dashoffset="201" stroke-linecap="round"
+              transform="rotate(-90 40 40)" id="ring-arc-s1"/>
+            <text x="40" y="37" text-anchor="middle" font-family="'DM Mono',monospace" font-size="17" fill="white" font-weight="700" id="s1-num">—</text>
+            <text x="40" y="50" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.4)" font-weight="700">STUDENT 1</text>
+          </svg>
+          <div class="ring-name" id="s1-name-disp">Student 1</div>
+        </div>
+        <div class="ring-wrap">
+          <svg width="96" height="96" viewBox="0 0 96 96" style="overflow:visible;">
+            <circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="7"/>
+            <circle cx="48" cy="48" r="40" fill="none" stroke="#d4a843" stroke-width="7"
+              stroke-dasharray="251" stroke-dashoffset="251" stroke-linecap="round"
+              transform="rotate(-90 48 48)" id="ring-arc-team"/>
+            <text x="48" y="45" text-anchor="middle" font-family="'DM Mono',monospace" font-size="21" fill="white" font-weight="700" id="team-num">—</text>
+            <text x="48" y="59" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.4)" font-weight="700">TEAM</text>
+          </svg>
+          <div class="ring-name">Combined Score</div>
+        </div>
+        <div class="ring-wrap">
+          <svg width="80" height="80" viewBox="0 0 80 80" style="overflow:visible;">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="6"/>
+            <circle cx="40" cy="40" r="32" fill="none" stroke="#94a3b8" stroke-width="6"
+              stroke-dasharray="201" stroke-dashoffset="201" stroke-linecap="round"
+              transform="rotate(-90 40 40)" id="ring-arc-s2"/>
+            <text x="40" y="37" text-anchor="middle" font-family="'DM Mono',monospace" font-size="17" fill="white" font-weight="700" id="s2-num">—</text>
+            <text x="40" y="50" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.4)" font-weight="700">STUDENT 2</text>
+          </svg>
+          <div class="ring-name" id="s2-name-disp">Student 2</div>
+        </div>
+      </div>
+      <div class="hero-sub" id="hero-invest-text">Waiting for student data to load...</div>
+    </div>
+
+    <div class="invest-box" id="team-invest-box">
+      <div class="invest-tier" id="team-invest-tier">Calculating...</div>
+      <div class="invest-range" id="team-invest-range">Waiting for student data.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Team Progress</div>
+      <div id="team-progress-bars"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title" style="color:var(--rust2);font-size:13px;">🚩 Red Flags</div>
+        <div id="red-flags"><div style="color:var(--slate2);font-size:12px;">Loading...</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--sage);font-size:13px;">✅ Green Flags</div>
+        <div id="green-flags"><div style="color:var(--slate2);font-size:12px;">Loading...</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="font-size:13px;">📝 Open Concerns — Parent Notes</div>
+      <textarea id="parent-concerns" rows="4" placeholder="Note concerning behaviors, evasions, one-sided participation, or anything that gives you pause..." oninput="saveP('concerns',this.value)"></textarea>
+    </div>
+
+    <div class="disclaimer"><strong>DISCLAIMER:</strong> This is an educational and family investment-readiness tool. It does not replace professional legal, tax, insurance, environmental, or safety advice. All investment decisions are yours alone.</div>
+  </div>
+
+  <!-- STUDENT 1 DETAIL -->
+  <div id="sec-s1progress" class="section">
+    <div class="card"><div class="card-title" id="s1-detail-title">Student 1 — Detailed Progress</div><div class="card-sub">Live data from Student 1's file.</div></div>
+    <div id="s1-modules-detail"></div>
+    <div class="card" style="margin-top:12px;"><div class="card-title">Student 1 — Missions</div><div id="s1-missions-detail"></div></div>
+    <div class="card"><div class="card-title">Student 1 — Job Logs</div><div id="s1-jobs-detail"></div></div>
+  </div>
+
+  <!-- STUDENT 2 DETAIL -->
+  <div id="sec-s2progress" class="section">
+    <div class="card"><div class="card-title" id="s2-detail-title">Student 2 — Detailed Progress</div><div class="card-sub">Live data from Student 2's file.</div></div>
+    <div id="s2-modules-detail"></div>
+    <div class="card" style="margin-top:12px;"><div class="card-title">Student 2 — Missions</div><div id="s2-missions-detail"></div></div>
+    <div class="card"><div class="card-title">Student 2 — Job Logs</div><div id="s2-jobs-detail"></div></div>
+  </div>
+
+  <!-- APPROVAL GATES -->
+  <div id="sec-gates" class="section">
+    <div class="card card-accent">
+      <div class="card-title">Parent Approval Gates</div>
+      <div class="card-sub">These are hard gates. Students cannot bypass them. Only check a gate after direct, in-person verification — not based on written answers alone.</div>
+      <div class="alert alert-warn"><strong>Important:</strong> Do not approve a gate based on a student claiming they know something. Require a live verbal demonstration before checking any box.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="font-size:13px;color:var(--slate);letter-spacing:0.3px;text-transform:uppercase;margin-bottom:12px;">Safety &amp; Technical</div>
+      <div class="gate-row">
+        <div class="check-row"><input type="checkbox" id="pg_safety" onchange="saveGate('safety',this.checked)">
+          <div><div class="gate-title">Safety Readiness Verified</div><div class="gate-desc">Student can recite the full 8-item safety checklist from memory, identify all PPE requirements, and correctly respond to an electrical hazard scenario — without notes.</div></div></div>
+      </div>
+      <div class="gate-row">
+        <div class="check-row"><input type="checkbox" id="pg_surface" onchange="saveGate('surface',this.checked)">
+          <div><div class="gate-title">Surface Damage Readiness Verified</div><div class="gate-desc">Student can explain risks on at least 5 surface types (vinyl, oxidized siding, brick, wood, stucco) without notes and can identify oxidized siding when described.</div></div></div>
+      </div>
+      <div class="gate-row">
+        <div class="check-row"><input type="checkbox" id="pg_chemical" onchange="saveGate('chemical',this.checked)">
+          <div><div class="gate-title">Chemical Safety Verified</div><div class="gate-desc">Student can explain SH concentration, correct dilution for a house wash, and the full plant protection procedure — without notes.</div></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="font-size:13px;color:var(--slate);letter-spacing:0.3px;text-transform:uppercase;margin-bottom:12px;">Business &amp; Financial</div>
+      <div class="gate-row">
+        <div class="check-row"><input type="checkbox" id="pg_pricing" onchange="saveGate('pricing',this.checked)">
+          <div><div class="gate-title">Pricing Readiness Verified</div><div class="gate-desc">Student has a written pricing worksheet. You have reviewed and confirmed the math is realistic — all cost factors included.</div></div></div>
+      </div>
+      <div class="gate-row">
+        <div class="check-row"><input type="checkbox" id="pg_money" onchange="saveGate('money',this.checked)">
+          <div><div class="gate-title">Money Management Verified</div><div class="gate-desc">Student can explain revenue vs. profit, why cash shouldn't be split immediately, tax reserves, and has produced at least 3 weekly money reports.</div></div></div>
+      </div>
+      <div class="gate-row">
+        <div class="check-row"><input type="checkbox" id="pg_partner" onchange="saveGate('partner',this.checked)">
+          <div><div class="gate-title">Partnership Agreement Verified</div><div class="gate-desc">You have reviewed the written partnership agreement. It covers ownership, roles, money control, equipment ownership, exit terms, and non-performance consequences.</div></div></div>
+      </div>
+      <div class="gate-row">
+        <div class="check-row"><input type="checkbox" id="pg_insurance" onchange="saveGate('insurance',this.checked)">
+          <div><div class="gate-title">Insurance Proof Verified</div><div class="gate-desc">You have seen actual insurance quotes — minimum 2, from real companies. Students can explain what is and isn't covered.</div></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="font-size:13px;color:var(--slate);letter-spacing:0.3px;text-transform:uppercase;margin-bottom:12px;">Proof of Work</div>
+      <div class="gate-row">
+        <div class="check-row"><input type="checkbox" id="pg_practicejobs" onchange="saveGate('practicejobs',this.checked)">
+          <div><div class="gate-title">Practice Job Proof Approved</div><div class="gate-desc">You have reviewed all 3 practice job logs, seen the before/after photos, and reviewed expense tracking for each. The work was real and documented honestly.</div></div></div>
+      </div>
+      <div class="gate-row">
+        <div class="check-row"><input type="checkbox" id="pg_paidjobs" onchange="saveGate('paidjobs',this.checked)">
+          <div><div class="gate-title">Paid Job Proof Approved</div><div class="gate-desc">Insurance was active during paid jobs. You have reviewed paid job logs, money tracking, and before/after photos. Revenue and expense records are accurate.</div></div></div>
+      </div>
+      <div class="gate-row">
+        <div class="check-row"><input type="checkbox" id="pg_finalready" onchange="saveGate('finalready',this.checked)">
+          <div><div class="gate-title">Final Investment Readiness Approved</div><div class="gate-desc">Live interview completed. Both students answered all questions without phone, AI, or notes. You believe this team is ready for staged investment consideration.</div></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Verbal Defense Tracking</div>
+      <div class="card-sub">Check each only after hearing a satisfactory answer — no phone, AI, or notes.</div>
+      <div id="verbal-defense-list"></div>
+    </div>
+  </div>
+
+  <!-- REVIEW ANSWERS -->
+  <div id="sec-answers" class="section">
+    <div class="card">
+      <div class="card-title">Review Student Answers</div>
+      <div class="card-sub">Short-answer quiz questions and scenario responses require parent review. Use this section as a reference when verifying gates — not as a substitute for verbal confirmation.</div>
+      <div class="alert alert-caution">A well-written answer does not prove the student can explain it verbally. This is a starting point only.</div>
+    </div>
+    <div id="answer-review-list"></div>
+  </div>
+
+  <!-- LIVE INTERVIEW -->
+  <div id="sec-interview" class="section">
+    <div class="card card-accent">
+      <div class="card-title">Final Live Readiness Interview</div>
+      <div class="alert alert-warn"><strong>Rules:</strong> Students must answer out loud. No phones. No AI. No notes. No outside help. You ask — they answer — you judge. A vague or confident-sounding-but-wrong answer is a gap, not a pass.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="font-size:13px;margin-bottom:12px;">Interview Questions</div>
+      <ol class="interview-list" style="counter-reset:qnum;">
+        <li class="interview-q">What is the difference between PSI and GPM? Why do both matter for your business?</li>
+        <li class="interview-q">Name three surfaces you will NOT clean until you get additional hands-on training. Explain why for each.</li>
+        <li class="interview-q">A customer is furious that you left chemical residue on their car. What do you say and do — step by step?</li>
+        <li class="interview-q">What does your partnership agreement say happens if one of you stops showing up for jobs?</li>
+        <li class="interview-q">Take $400 in revenue from a house wash. Chemical cost: $18. Fuel: $10. Insurance share: $12. Divide it correctly — show the math out loud.</li>
+        <li class="interview-q">What is your specific marketing plan for the first 30 days in Warner Robins?</li>
+        <li class="interview-q">A customer asks you to add roof cleaning to their job. The price would be good. What do you do?</li>
+        <li class="interview-q">A competitor offers the same job for $60 less. Do you match the price? Why or why not?</li>
+        <li class="interview-q">During a driveway job, dirty wash water with chemical is running toward the storm drain at the curb. What do you do?</li>
+        <li class="interview-q">The pressure washer breaks down halfway through a paid job. What do you tell the customer and how do you handle payment?</li>
+        <li class="interview-q">How will the family investment be repaid or protected if the business fails in Month 2?</li>
+        <li class="interview-q">What is an LLC and have you formed one or do you plan to? Explain the reason either way.</li>
+      </ol>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title" style="font-size:13px;margin-bottom:8px;">Notes — <span id="s1-interview-name">Student 1</span></div>
+        <textarea id="interview_notes_s1" rows="5" placeholder="How did Student 1 perform? Which questions showed gaps?" oninput="saveP('interview_notes_s1',this.value)"></textarea>
+      </div>
+      <div class="card">
+        <div class="card-title" style="font-size:13px;margin-bottom:8px;">Notes — <span id="s2-interview-name">Student 2</span></div>
+        <textarea id="interview_notes_s2" rows="5" placeholder="How did Student 2 perform?" oninput="saveP('interview_notes_s2',this.value)"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="check-row">
+        <input type="checkbox" id="interview_done" onchange="saveGate('interview_done',this.checked)">
+        <span style="font-weight:700;font-size:13px;">Interview completed — both students answered without phone, AI, notes, or outside help.</span>
+      </div>
+      <div style="margin-top:10px;">
+        <label>Overall Assessment</label>
+        <select id="interview_assessment" onchange="saveP('interview_assessment',this.value)">
+          <option value="">— Select —</option>
+          <option>Both students performed strongly — ready for investment consideration</option>
+          <option>Student 1 performed well — Student 2 needs more work</option>
+          <option>Student 2 performed well — Student 1 needs more work</option>
+          <option>Both students need more preparation before investment consideration</option>
+          <option>Significant gaps identified — investment not recommended at this time</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVESTMENT DECISION -->
+  <div id="sec-decision" class="section">
+    <div class="card card-accent">
+      <div class="card-title">Parent Investment Decision</div>
+      <div class="alert alert-caution">The score is a guide — not a guarantee. Your direct observation of these students throughout this process carries more weight than any number.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="font-size:13px;">App Recommendation (Based on Team Score)</div>
+      <div class="invest-box" id="decision-invest-box">
+        <div class="invest-tier" id="decision-invest-tier">Calculating...</div>
+        <div class="invest-range" id="decision-invest-range">Waiting for student data.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="font-size:13px;">Gates Completed</div>
+      <div id="gates-summary"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your Final Decision</div>
+      <label>Investment Decision</label>
+      <select id="final-decision" onchange="saveP('final_decision',this.value)">
+        <option value="">— Select Your Decision —</option>
+        <option>Not ready — no investment at this time</option>
+        <option>Training support only — books, videos, minor costs under $100</option>
+        <option>Small proof-stage funding ($500–$2,000) — specific conditions apply</option>
+        <option>Basic setup funding ($2,000–$5,000) — staged, documented, accountable</option>
+        <option>Equipment-stage funding ($5,000–$10,000) — requires all gates passed</option>
+        <option>Larger staged investment ($10,000–$20,000) — fully documented, released in stages</option>
+        <option>Declined — will not invest regardless of score</option>
+      </select>
+
+      <label style="margin-top:14px;">Conditions of Investment</label>
+      <textarea id="invest-conditions" rows="5" placeholder="List specific conditions required before or during release. Example: Insurance must be active before any money transfers. Partnership agreement must be signed. First $X released only after 3 paid jobs are documented..." oninput="saveP('invest_conditions',this.value)"></textarea>
+
+      <label style="margin-top:14px;">Repayment / Protection Plan</label>
+      <textarea id="repayment-plan" rows="4" placeholder="How will family investment be protected or repaid? Example: Monthly repayment of $X beginning Month 3. Equipment serves as collateral..." oninput="saveP('repayment_plan',this.value)"></textarea>
+
+      <label style="margin-top:14px;">Full Parent Notes</label>
+      <textarea id="parent-notes-full" rows="6" placeholder="Record your full reasoning. What convinced you? What concerns remain? What happens if they don't follow through?" oninput="saveP('parent_notes_full',this.value)"></textarea>
+
+      <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;">
+        <div><label>Decision Date</label><input type="date" id="decision-date" style="width:180px;" onchange="saveP('decision_date',this.value)"></div>
+        <div><label>Next Review Date</label><input type="date" id="review-date" style="width:180px;" onchange="saveP('review_date',this.value)"></div>
+      </div>
+
+      <div class="alert alert-success" style="margin-top:14px;"><strong>Note:</strong> If you choose to invest, structure every release as a separate decision tied to specific proof — not a one-time transfer. Staged investment protects both the family and the students by keeping accountability active throughout.</div>
+    </div>
+
+    <div class="disclaimer">This is a family decision tool. It does not create legal obligations. Consult a financial advisor, attorney, and insurance professional before making any investment decision.</div>
+  </div>
+
+</div><!-- /app-body -->
+
+<script>
+// ============================================================
+// JSONBIN CONFIG — PASTE YOUR 4 VALUES HERE
+// See setup manual for step-by-step instructions
+// ============================================================
+const JSONBIN_API_KEY = '$2a$10$VafhcsrktdIVPzEK4QNkLeMkKRCcRfkYlpwc50dkOs/aKB08Ky/2C';       // Master Key from jsonbin.io → API Keys
+const S1_BIN_ID       = '6a2641f0f5f4af5e29c91983';     // Student 1 bin ID
+const S2_BIN_ID       = '6a26428ef5f4af5e29c91add';     // Student 2 bin ID
+const PARENT_BIN_ID   = '6a2642b6f5f4af5e29c91b3d'; // Parent bin ID (3rd bin you create)
+
+const BIN_URL = id => `https://api.jsonbin.io/v3/b/${id}`;
+const JB_HDRS = { 'Content-Type':'application/json', 'X-Master-Key': JSONBIN_API_KEY, 'X-Bin-Meta':'false' };
+
+let s1Data={}, s2Data={}, parentData={};
+
+function syncStatus(msg){ document.getElementById('sync-status').textContent=msg; }
+
+async function fetchBin(id){ const r=await fetch(BIN_URL(id),{headers:JB_HDRS}); if(!r.ok) throw new Error(); const d=await r.json(); return(d&&typeof d==='object'&&!Array.isArray(d))?d:{}; }
+async function putBin(id,data){ await fetch(BIN_URL(id),{method:'PUT',headers:JB_HDRS,body:JSON.stringify(data)}); }
+
+// Load everything on start
+async function loadAll(){
+  try {
+    syncStatus('⏳ Loading...');
+    [s1Data, s2Data, parentData] = await Promise.all([fetchBin(S1_BIN_ID), fetchBin(S2_BIN_ID), fetchBin(PARENT_BIN_ID)]);
+    restoreParentUI();
+    refreshStudentViews();
+    syncStatus('✓ Loaded — '+new Date().toLocaleTimeString());
+  } catch(e) {
+    syncStatus('⚠ Load error — check your API key and bin IDs');
+  }
+  setInterval(pollStudents, 30000);
+}
+
+async function pollStudents(){
+  try {
+    const [d1,d2] = await Promise.all([fetchBin(S1_BIN_ID), fetchBin(S2_BIN_ID)]);
+    s1Data=d1; s2Data=d2;
+    refreshStudentViews();
+    syncStatus('✓ Updated — '+new Date().toLocaleTimeString());
+  } catch(e) {}
+}
+
+function refreshStudentViews(){
+  let n1=s1Data.name||'Student 1';
+  let n2=s2Data.name||'Student 2';
+  document.getElementById('s1-name-disp').textContent=n1;
+  document.getElementById('s2-name-disp').textContent=n2;
+  document.getElementById('s1-detail-title').textContent=n1+' — Detailed Progress';
+  document.getElementById('s2-detail-title').textContent=n2+' — Detailed Progress';
+  if(document.getElementById('s1-interview-name')) document.getElementById('s1-interview-name').textContent=n1;
+  if(document.getElementById('s2-interview-name')) document.getElementById('s2-interview-name').textContent=n2;
+  renderStudentDetail('s1',s1Data,n1);
+  renderStudentDetail('s2',s2Data,n2);
+  updateScores();
+}
+
+let parentSaveTimer=null;
+function saveP(key,val){
+  parentData[key]=val;
+  clearTimeout(parentSaveTimer);
+  parentSaveTimer=setTimeout(()=>putBin(PARENT_BIN_ID,parentData).catch(()=>{}), 800);
+}
+
+async function saveGate(key,val){
+  parentData['gate_'+key]=val;
+  // Write gate back into each student's bin so their app reflects parent approval
+  s1Data['chk_pg_'+key]=val;
+  s2Data['chk_pg_'+key]=val;
+  try {
+    await Promise.all([
+      putBin(S1_BIN_ID, s1Data),
+      putBin(S2_BIN_ID, s2Data),
+      putBin(PARENT_BIN_ID, parentData)
+    ]);
+    updateGatesSummary();
+    syncStatus('✓ Gate saved — '+new Date().toLocaleTimeString());
+  } catch(e) { syncStatus('⚠ Save error'); }
+}
+
+function restoreParentUI(){
+  ['safety','surface','chemical','pricing','money','partner','insurance','practicejobs','paidjobs','finalready'].forEach(k=>{
+    let el=document.getElementById('pg_'+k);
+    if(el) el.checked=parentData['gate_'+k]||false;
+  });
+  let idEl=document.getElementById('interview_done');
+  if(idEl) idEl.checked=parentData['gate_interview_done']||false;
+  ['parent-concerns','interview_notes_s1','interview_notes_s2','invest-conditions','repayment-plan','parent-notes-full'].forEach(id=>{
+    let el=document.getElementById(id);
+    let key=id.replace(/-/g,'_');
+    if(el&&parentData[key]) el.value=parentData[key];
+  });
+  let fd=document.getElementById('final-decision');
+  if(fd&&parentData.final_decision) fd.value=parentData.final_decision;
+  let ia=document.getElementById('interview_assessment');
+  if(ia&&parentData.interview_assessment) ia.value=parentData.interview_assessment;
+  ['decision-date','review-date'].forEach(id=>{
+    let el=document.getElementById(id);
+    let key=id.replace(/-/g,'_');
+    if(el&&parentData[key]) el.value=parentData[key];
+  });
+  renderVerbalDefenses();
+  updateGatesSummary();
+  renderAnswerReview();
+}
+
+const MODULES=[
+  {id:'m1',num:'1',title:'Pressure Washing Basics'},
+  {id:'m2',num:'2',title:'Safety'},
+  {id:'m3',num:'3',title:'Equipment'},
+  {id:'m4',num:'4',title:'Chemicals and Soft Washing'},
+  {id:'m5',num:'5',title:'Surface Damage Prevention'},
+  {id:'m6',num:'6',title:'Middle Georgia Conditions'},
+  {id:'m7',num:'7',title:'Pricing and Quoting'},
+  {id:'m8',num:'8',title:'Customer Service'},
+  {id:'m9',num:'9',title:'Marketing and Sales'},
+  {id:'m10',num:'10',title:'Money Management'},
+  {id:'m11',num:'11',title:'Partnership Between Friends'},
+  {id:'m12',num:'12',title:'Insurance, Licensing and Liability'},
+  {id:'m13',num:'13',title:'Environmental and Runoff Awareness'},
+  {id:'m14',num:'14',title:'First 90-Day Launch Plan'},
+];
+
+const ALL_MISSIONS=[
+  {id:'mr1',title:'Research 10 Middle Georgia Competitors'},
+  {id:'mr2',title:'Build a Local Price Sheet'},
+  {id:'mr3',title:'Create a Basic Service Menu'},
+  {id:'mr4',title:'Create Startup Budget'},
+  {id:'mr5',title:'Create Equipment List with Prices'},
+  {id:'mr6',title:'Get 2 Insurance Quotes'},
+  {id:'mr7',title:'Check Local Business License Requirements'},
+  {id:'mr8',title:'Create Safety Checklist'},
+  {id:'mr9',title:'Create Customer Estimate Template'},
+  {id:'mr10',title:'Create Customer Complaint Plan'},
+  {id:'mr11',title:'Complete 3 Practice Jobs'},
+  {id:'mr12',title:'Complete 3 Paid Jobs'},
+  {id:'mr13',title:'Take Before/After Photos'},
+  {id:'mr14',title:'Track Expenses for Each Practice Job'},
+  {id:'mr15',title:'Create 90-Day Sales Plan'},
+  {id:'mr16',title:'Create Partnership Agreement Outline'},
+  {id:'mr17',title:'Create Weekly Money Report'},
+  {id:'mr18',title:'Get 5 Real Leads'},
+  {id:'mr19',title:'Roleplay Customer Estimate Conversation'},
+  {id:'mr20',title:'Roleplay Customer Complaint Conversation'},
+  {id:'mr21',title:'Verbally Defend Business Plan to Parents'},
+  {id:'mr22',title:'Explain How Investment Would Be Used'},
+  {id:'mg1',title:'Macon Competitor Research'},
+  {id:'mg2',title:'Warner Robins Competitor Research'},
+  {id:'mg3',title:'Perry/Byron/Forsyth Market Research'},
+  {id:'mg4',title:'Red Clay Stain Challenge'},
+  {id:'mg5',title:'Pollen Season Cleaning Challenge'},
+  {id:'mg6',title:'Humidity and Algae Growth Challenge'},
+  {id:'mg7',title:'Brick House Cleaning Challenge'},
+  {id:'mg8',title:'Vinyl Siding Cleaning Challenge'},
+  {id:'mg9',title:'Rural Property Quote Challenge'},
+  {id:'mg10',title:'Church and Small Business Outreach'},
+  {id:'mg11',title:'Realtor and Property Manager Outreach'},
+  {id:'mg12',title:'Neighborhood Door Hanger Plan'},
+  {id:'mg13',title:'Local Review and Reputation Plan'},
+  {id:'mg14',title:'30-Day Middle Georgia Lead Generation Plan'},
+];
+
+const VERBAL_DEFENSES=[
+  {id:'vd1',label:'Module 1: Pressure Washing vs. Soft Washing explained verbally'},
+  {id:'vd2',label:'Module 2: Full safety checklist recited from memory'},
+  {id:'vd3',label:'Module 4: Chemical dilution explained correctly'},
+  {id:'vd4',label:'Module 5: Oxidized siding risk explained clearly'},
+  {id:'vd5',label:'Module 7: Priced a driveway job live — all cost factors shown'},
+  {id:'vd6',label:'Module 8: Customer complaint roleplay — satisfactory performance'},
+  {id:'vd7',label:'Module 10: Revenue vs. profit explained with a real example'},
+  {id:'vd8',label:'Module 11: Partnership agreement coverage explained from memory'},
+  {id:'vd9',label:'Module 13: Storm drain response explained correctly'},
+  {id:'vd10',label:'Full business plan verbal defense — answered parent questions without notes'},
+];
+
+const SCENARIOS=[
+  {id:'sc1',title:'Oxidized Vinyl Siding'},{id:'sc2',title:'Dirty Water Toward Storm Drain'},
+  {id:'sc3',title:'Red Clay on Concrete'},{id:'sc4',title:'Damaged Screen Complaint'},
+  {id:'sc5',title:'Equipment Breaks Mid-Job'},{id:'sc6',title:'Partner Does Not Show'},
+  {id:'sc7',title:'Partner Wants to Split Cash First'},{id:'sc8',title:'Customer Asks for Roof Wash'},
+  {id:'sc9',title:'Race to the Bottom'},{id:'sc10',title:'Partner Wants to Skip Insurance'},
+  {id:'sc11',title:'Customer Asks for Scope Creep'},{id:'sc12',title:'Older Painted Surface'},
+];
+
+function calcStudentScore(d){
+  let modDone=0;
+  MODULES.forEach(m=>{ if(d['mod_read_'+m.id]&&d['mod_parent_'+m.id]) modDone++; });
+  let modPts=Math.round((modDone/MODULES.length)*20);
+  let qTotal=0,qCount=0;
+  MODULES.forEach(m=>{ let r=d['quiz_result_'+m.id]; if(r!==null&&r!==undefined){qTotal+=r;qCount++;} });
+  let quizPts=Math.round(((qCount>0?qTotal/qCount:0)/100)*20);
+  let mApproved=0;
+  ALL_MISSIONS.forEach(m=>{ if(d['mission_status_'+m.id]==='approved') mApproved++; });
+  let mPts=Math.round((mApproved/36)*25);
+  let saf=0;
+  if(parentData.gate_safety) saf+=5;
+  if(d['mod_parent_m2']) saf+=3;
+  if(d['vd_done_m2']) saf+=2;
+  let mon=0;
+  if(d['mod_parent_m10']) mon+=3;
+  if(d['mission_status_mr17']==='approved') mon+=4;
+  if(d['vd_done_m10']) mon+=3;
+  let cust=0;
+  if(d['mission_status_mr12']==='approved') cust+=5;
+  if(d['mission_status_mr18']==='approved') cust+=3;
+  if(d['mod_parent_m8']) cust+=2;
+  let part=0;
+  if(d['mission_status_mr16']==='approved') part+=2;
+  if(parentData.gate_partner) part+=2;
+  if(d['vd_done_m11']) part+=1;
+  return {score:modPts+quizPts+mPts+saf+mon+cust+part,modDone,mApproved,modPts,quizPts,mPts};
+}
+
+function setRing(arcId,numId,val,circ){
+  let ne=document.getElementById(numId);
+  if(ne) ne.textContent=val;
+  let arc=document.getElementById(arcId);
+  if(!arc) return;
+  let pct=Math.min(100,Math.max(0,val));
+  let offset=circ-(pct/100*circ);
+  arc.style.strokeDashoffset=offset;
+  arc.style.stroke=val>=75?'#40916c':val>=40?'#d4a843':'#ae2012';
+  arc.style.transition='stroke-dashoffset 0.6s ease, stroke 0.3s';
+}
+
+function updateScores(){
+  let sc1=calcStudentScore(s1Data);
+  let sc2=calcStudentScore(s2Data);
+  let s1mods=0,s2mods=0;
+  MODULES.forEach(m=>{ if(s1Data['mod_s1_'+m.id]) s1mods++; if(s2Data['mod_s2_'+m.id]) s2mods++; });
+  let p1pct=Math.round((s1mods/MODULES.length)*100);
+  let p2pct=Math.round((s2mods/MODULES.length)*100);
+  let weakerPct=Math.min(p1pct,p2pct);
+  let teamRaw=(sc1.score+sc2.score)/2;
+  let teamScore=teamRaw;
+  if(weakerPct<10&&teamRaw>0) teamScore=Math.min(teamRaw,20);
+  else if(weakerPct<30&&teamRaw>0) teamScore=Math.min(teamRaw,teamRaw*0.65);
+  teamScore=Math.round(teamScore);
+
+  setRing('ring-arc-s1','s1-num',sc1.score,201);
+  setRing('ring-arc-s2','s2-num',sc2.score,201);
+  setRing('ring-arc-team','team-num',teamScore,251);
+
+  updateInvestRec('team-invest-box','team-invest-tier','team-invest-range',teamScore);
+  updateInvestRec('decision-invest-box','decision-invest-tier','decision-invest-range',teamScore);
+  updateProgressBars(sc1,sc2);
+  updateFlags(sc1,sc2);
+  updateGatesSummary();
+
+  let heroEl=document.getElementById('hero-invest-text');
+  if(heroEl){
+    let recs=[
+      {max:39,txt:'Team score: '+teamScore+' — Not Ready for investment.'},
+      {max:59,txt:'Team score: '+teamScore+' — Training stage. No major investment yet.'},
+      {max:74,txt:'Team score: '+teamScore+' — Proof-stage consideration: $500–$2,000.'},
+      {max:84,txt:'Team score: '+teamScore+' — Basic setup consideration: $2,000–$5,000.'},
+      {max:92,txt:'Team score: '+teamScore+' — Growth stage consideration: $5,000–$10,000.'},
+      {max:100,txt:'Team score: '+teamScore+' — Full staged investment candidate: up to $20,000.'},
+    ];
+    let rec=recs.find(r=>teamScore<=r.max)||recs[recs.length-1];
+    heroEl.textContent=rec.txt;
+  }
+}
+
+function updateInvestRec(boxId,tierId,rangeId,score){
+  let recs=[
+    {max:39,tier:'NOT READY',range:'$0 investment recommended. Training only.',cls:'not-ready',tc:undefined},
+    {max:59,tier:'TRAINING STAGE ONLY',range:'No major equipment investment. More proof required.',cls:'caution-state',tc:undefined},
+    {max:74,tier:'PROOF-STAGE CONSIDERATION',range:'May consider $500–$2,000 for verified proof-stage support.',cls:'caution-state',tc:undefined},
+    {max:84,tier:'BASIC SETUP CONSIDERATION',range:'May consider $2,000–$5,000 — documented and staged.',cls:'ready',tc:undefined},
+    {max:92,tier:'GROWTH STAGE CONSIDERATION',range:'May consider $5,000–$10,000 — full documentation required.',cls:'ready',tc:undefined},
+    {max:100,tier:'FULL STAGED INVESTMENT CANDIDATE',range:'May consider up to $20,000 — still staged, documented, and controlled.',cls:'ready',tc:undefined},
+  ];
+  let rec=recs.find(r=>score<=r.max)||recs[recs.length-1];
+  let box=document.getElementById(boxId);
+  if(box) box.className='invest-box '+rec.cls;
+  let tier=document.getElementById(tierId);
+  if(tier) tier.textContent=rec.tier;
+  let range=document.getElementById(rangeId);
+  if(range) range.textContent=rec.range;
+}
+
+function updateProgressBars(sc1,sc2){
+  let el=document.getElementById('team-progress-bars');
+  if(!el) return;
+  let s1n=s1Data.name||'Student 1';
+  let s2n=s2Data.name||'Student 2';
+  el.innerHTML=`
+    <div class="prog-row"><div class="prog-label"><span>${s1n} — Modules</span><span style="font-family:'DM Mono',monospace;">${sc1.modDone}/14</span></div><div class="prog-bar"><div class="prog-fill" style="width:${sc1.modDone/14*100}%"></div></div></div>
+    <div class="prog-row"><div class="prog-label"><span>${s2n} — Modules</span><span style="font-family:'DM Mono',monospace;">${sc2.modDone}/14</span></div><div class="prog-bar"><div class="prog-fill" style="width:${sc2.modDone/14*100}%"></div></div></div>
+    <div class="prog-row"><div class="prog-label"><span>${s1n} — Missions Approved</span><span style="font-family:'DM Mono',monospace;">${sc1.mApproved}/36</span></div><div class="prog-bar"><div class="prog-fill g" style="width:${sc1.mApproved/36*100}%"></div></div></div>
+    <div class="prog-row"><div class="prog-label"><span>${s2n} — Missions Approved</span><span style="font-family:'DM Mono',monospace;">${sc2.mApproved}/36</span></div><div class="prog-bar"><div class="prog-fill g" style="width:${sc2.mApproved/36*100}%"></div></div></div>`;
+}
+
+function updateFlags(sc1,sc2){
+  let rf=document.getElementById('red-flags');
+  let gf=document.getElementById('green-flags');
+  let reds=[],greens=[];
+  let s1n=s1Data.name||'Student 1';
+  let s2n=s2Data.name||'Student 2';
+  if(!parentData.gate_safety) reds.push('Safety readiness not parent-verified');
+  if(!parentData.gate_partner) reds.push('Partnership agreement not parent-verified');
+  if(!parentData.gate_insurance) reds.push('Insurance quotes not parent-verified');
+  if(!parentData.gate_interview_done) reds.push('Final live interview not completed');
+  if(s1Data.mission_status_mr16!=='approved') reds.push('Partnership agreement mission not approved');
+  if(sc1.modDone>=10) greens.push(s1n+': '+sc1.modDone+'/14 modules completed');
+  if(sc2.modDone>=10) greens.push(s2n+': '+sc2.modDone+'/14 modules completed');
+  if(parentData.gate_safety) greens.push('Safety readiness verified');
+  if(parentData.gate_partner) greens.push('Partnership agreement verified');
+  if(parentData.gate_insurance) greens.push('Insurance quotes verified');
+  if(parentData.gate_interview_done) greens.push('Live interview completed');
+  if(s1Data.mission_status_mr11==='approved') greens.push('Practice jobs approved');
+  if(rf) rf.innerHTML=reds.length?reds.map(r=>`<div class="flag-item"><span class="flag-dot r"></span>${r}</div>`).join(''):'<div style="color:var(--slate2);font-size:12px;">No red flags.</div>';
+  if(gf) gf.innerHTML=greens.length?greens.map(g=>`<div class="flag-item"><span class="flag-dot g"></span>${g}</div>`).join(''):'<div style="color:var(--slate2);font-size:12px;">Complete training to earn green flags.</div>';
+}
+
+function renderStudentDetail(prefix,d,name){
+  let modEl=document.getElementById(prefix+'-modules-detail');
+  if(modEl){
+    modEl.innerHTML=`<div class="card"><div class="card-title" style="font-size:13px;margin-bottom:10px;">${name} — Module Progress</div>`+
+    MODULES.map(m=>{
+      let read=d['mod_read_'+m.id];
+      let parent=d['mod_parent_'+m.id];
+      let qr=d['quiz_result_'+m.id];
+      let chip=parent?'chip-done':read?'chip-read':'chip-none';
+      let lbl=parent?'Approved':read?'Read Only':'Not Started';
+      return `<div class="mod-row">
+        <span style="color:var(--ink3);font-size:12px;font-weight:600;">M${m.num} — ${m.title}</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          ${qr!==undefined?`<span style="font-size:10px;color:var(--slate2);font-family:'DM Mono',monospace;">Quiz: ${qr}%</span>`:''}
+          <span class="mod-chip ${chip}">${lbl}</span>
+        </div>
+      </div>`;
+    }).join('')+'</div>';
+  }
+
+  let mEl=document.getElementById(prefix+'-missions-detail');
+  if(mEl){
+    mEl.innerHTML=ALL_MISSIONS.map(m=>{
+      let status=d['mission_status_'+m.id]||'not-reviewed';
+      let smap={'not-reviewed':['chip-none','Not Reviewed'],'approved':['chip-done','✓ Approved'],'needs-revision':['',`<span style="background:var(--amber3);color:var(--amber);padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700;">Needs Revision</span>`],'rejected':['',`<span style="background:var(--rust3);color:var(--rust2);padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700;">Rejected</span>`]};
+      let [cls,lbl]=smap[status]||['chip-none','Not Reviewed'];
+      let notes=d['mission_notes_'+m.id]||'';
+      let proof=d['mission_proof_'+m.id]||'';
+      return `<div style="padding:7px 0;border-bottom:1px solid var(--slate4);">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:12px;font-weight:600;color:var(--ink3);">${m.title}</span>
+          ${cls?`<span class="mod-chip ${cls}">${lbl}</span>`:lbl}
+        </div>
+        ${notes?`<div style="font-size:11px;color:var(--slate);margin-top:2px;">Notes: ${notes}</div>`:''}
+        ${proof?`<div style="font-size:11px;color:var(--slate2);">Proof: ${proof}</div>`:''}
+      </div>`;
+    }).join('');
+  }
+
+  let jEl=document.getElementById(prefix+'-jobs-detail');
+  if(jEl){
+    let jobs=d['jobs']||[];
+    if(!jobs.length){jEl.innerHTML='<div style="color:var(--slate2);font-size:12px;padding:10px 0;">No job logs submitted yet.</div>';return;}
+    jEl.innerHTML=jobs.map((j,i)=>`
+      <div style="background:var(--slate3);border:1px solid var(--slate4);border-radius:var(--r8);padding:12px;margin-bottom:8px;">
+        <div style="font-weight:700;font-size:13px;margin-bottom:5px;font-family:'Lora',serif;">Job #${i+1}: ${j.type||'Unnamed'} — ${j.loc||'Location unspecified'}</div>
+        <div style="font-size:12px;color:var(--slate);line-height:1.8;">
+          <strong>Surface:</strong> ${j.surface||'—'} · <strong>Equipment:</strong> ${j.equip||'—'} · <strong>Time:</strong> ${j.time||'—'}<br>
+          <strong>Cost:</strong> ${j.cost||'—'} · <strong>Price:</strong> ${j.price||'—'}<br>
+          ${j.before?`<strong>Before Photo:</strong> <a href="${j.before}" target="_blank" style="color:var(--ink2);">View ↗</a> · `:''}
+          ${j.after?`<strong>After Photo:</strong> <a href="${j.after}" target="_blank" style="color:var(--ink2);">View ↗</a>`:''}
+        </div>
+        ${j.feedback?`<div style="font-size:12px;margin-top:4px;color:var(--ink3);"><strong>Feedback:</strong> ${j.feedback}</div>`:''}
+        ${j.lesson?`<div style="font-size:12px;color:var(--ink3);"><strong>Lesson:</strong> ${j.lesson}</div>`:''}
+        <div style="font-size:10px;font-weight:700;color:var(--slate);margin-top:5px;font-family:'DM Mono',monospace;">STATUS: ${(j.status||'pending').toUpperCase()}</div>
+      </div>`).join('');
+  }
+}
+
+function renderVerbalDefenses(){
+  let el=document.getElementById('verbal-defense-list');
+  if(!el) return;
+  el.innerHTML=VERBAL_DEFENSES.map(v=>`
+    <div class="gate-row">
+      <div class="check-row">
+        <input type="checkbox" id="vd_parent_${v.id}" ${parentData['vd_p_'+v.id]?'checked':''} onchange="saveVD('${v.id}',this.checked)">
+        <div><div class="gate-title">${v.label}</div></div>
+      </div>
+    </div>`).join('');
+}
+
+async function saveVD(id,val){
+  parentData['vd_p_'+id]=val;
+  s1Data['chk_'+id]=val;
+  s2Data['chk_'+id]=val;
+  try {
+    await Promise.all([putBin(S1_BIN_ID,s1Data), putBin(S2_BIN_ID,s2Data), putBin(PARENT_BIN_ID,parentData)]);
+    syncStatus('✓ Saved — '+new Date().toLocaleTimeString());
+  } catch(e) { syncStatus('⚠ Save error'); }
+}
+
+function renderAnswerReview(){
+  let el=document.getElementById('answer-review-list');
+  if(!el) return;
+  let s1n=s1Data.name||'Student 1';
+  let s2n=s2Data.name||'Student 2';
+  let html='';
+  html+='<div class="card"><div class="card-title" style="font-size:13px;margin-bottom:10px;">Scenario Challenge Answers</div>';
+  SCENARIOS.forEach((s,i)=>{
+    let a1=s1Data['sc_ans_'+s.id]||'';
+    let a2=s2Data['sc_ans_'+s.id]||'';
+    if(a1||a2){
+      html+=`<div style="padding:10px 0;border-bottom:1px solid var(--slate4);">
+        <div style="font-weight:700;font-size:13px;color:var(--ink);margin-bottom:6px;font-family:'Lora',serif;">Scenario ${i+1}: ${s.title}</div>
+        ${a1?`<div style="font-size:10.5px;font-weight:700;color:var(--slate);margin-bottom:3px;letter-spacing:0.3px;">${s1n.toUpperCase()}:</div><div class="answer-view">${a1}</div>`:'<div style="font-size:11px;color:var(--slate2);">'+s1n+': No answer submitted.</div>'}
+        ${a2?`<div style="font-size:10.5px;font-weight:700;color:var(--slate);margin:6px 0 3px;letter-spacing:0.3px;">${s2n.toUpperCase()}:</div><div class="answer-view">${a2}</div>`:'<div style="font-size:11px;color:var(--slate2);">'+s2n+': No answer submitted.</div>'}
+      </div>`;
+    }
+  });
+  if(html==='<div class="card"><div class="card-title" style="font-size:13px;margin-bottom:10px;">Scenario Challenge Answers</div>')
+    html+='<div style="color:var(--slate2);font-size:12px;padding:10px 0;">No scenario answers submitted yet.</div>';
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+function updateGatesSummary(){
+  let el=document.getElementById('gates-summary');
+  if(!el) return;
+  const gates=[
+    {k:'safety',l:'Safety Readiness'},{k:'surface',l:'Surface Damage Readiness'},
+    {k:'chemical',l:'Chemical Safety'},{k:'pricing',l:'Pricing Readiness'},
+    {k:'money',l:'Money Management'},{k:'partner',l:'Partnership Agreement'},
+    {k:'insurance',l:'Insurance Proof'},{k:'practicejobs',l:'Practice Job Proof'},
+    {k:'paidjobs',l:'Paid Job Proof'},{k:'interview_done',l:'Live Interview'},
+    {k:'finalready',l:'Final Investment Readiness'},
+  ];
+  let passed=gates.filter(g=>parentData['gate_'+g.k]).length;
+  el.innerHTML=`<div style="font-size:13px;font-weight:700;margin-bottom:10px;font-family:'DM Mono',monospace;">${passed} / ${gates.length} GATES PASSED</div>`+
+  gates.map(g=>{
+    let done=parentData['gate_'+g.k];
+    return `<div class="gate-summary-row">
+      <span class="flag-dot ${done?'g':'r'}" style="margin-top:0;"></span>
+      <span style="font-size:12.5px;${done?'color:var(--sage);font-weight:600;':''}">${g.l}</span>
+    </div>`;
+  }).join('');
+}
+
+function nav(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(t=>t.classList.remove('active'));
+  let el=document.getElementById('sec-'+id);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(t=>{
+    if(t.getAttribute('onclick')&&t.getAttribute('onclick').includes("'"+id+"'")) t.classList.add('active');
+  });
+}
+
+window.onload=function(){ loadAll(); };
+</script>
+</body>
+</html>
